@@ -22,7 +22,10 @@ const GRID_BG: React.CSSProperties = {
 
 interface NavItem { href: string; label: string }
 interface Area { icon: typeof Gavel; title: string; text: string; span: string; big?: boolean }
-interface Socio { name: string; role: string; spec: string; cab: string }
+interface Socio { name: string; mono: string; role: string; spec: string; cab: string; years: string }
+
+const HERO_IMG = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80";
+const TICKER: string[] = ["1,236+ Proyectos y casos gestionados", "196+ Clientes corporativos y particulares", "Sede en San Isidro, Lima", "Enfoque preventivo", "Atención directa de los socios"];
 
 const NAV: NavItem[] = [
   { href: "#inicio", label: "Inicio" },
@@ -46,8 +49,8 @@ const PERFIL_OPTS: string[] = ["Persona Natural", "Empresa / Junta"];
 const URG_OPTS: string[] = ["Asesoría Preventiva", "Caso Urgente"];
 
 const SOCIOS: Socio[] = [
-  { name: "Dr. J. Mendoza", role: "Socio fundador", spec: "Derecho corporativo, societario e inmobiliario", cab: "CAL N.° ______" },
-  { name: "Dr. Rioja", role: "Socio", spec: "Derecho laboral, contratos y litigios", cab: "CAL N.° ______" },
+  { name: "Dr. J. Mendoza", mono: "JM", role: "Socio fundador", spec: "Derecho corporativo, societario e inmobiliario", cab: "CAL N.° ______", years: "__ años de trayectoria" },
+  { name: "Dr. Rioja", mono: "R", role: "Socio", spec: "Derecho laboral, contratos y litigios", cab: "CAL N.° ______", years: "__ años de trayectoria" },
 ];
 
 function Glow() {
@@ -106,7 +109,7 @@ function Evaluator() {
   const titles = ["¿Sobre qué tema necesita asesoría?", "Cuéntenos quién consulta y qué tan urgente es", "Último paso: ¿cómo se llama?"];
 
   return (
-    <div className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur sm:p-10">
+    <div className="relative rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-md sm:p-10">
       <div className="mb-8 flex items-center gap-3" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step}>
         {[1, 2, 3].map((n) => (
           <div key={n} className="flex flex-1 items-center gap-3">
@@ -178,7 +181,7 @@ export function LawFirmPage() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#080E1A]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
           <a href="#inicio" className="flex items-center gap-3">
-            <img src="/logo-mr.png" alt="Mendoza & Rioja Abogados" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]/40" />
+            <img src="/logo-mr.png" alt="Mendoza & Rioja Abogados" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]/50" />
             <span className="font-serif text-lg text-white">Mendoza &amp; Rioja</span>
           </a>
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
@@ -207,12 +210,17 @@ export function LawFirmPage() {
 
       <main>
         {/* Hero editorial asimétrico */}
-        <section id="inicio" className="relative overflow-hidden bg-[#080E1A] pt-28 sm:pt-36">
-          <div aria-hidden="true" className="absolute inset-0" style={GRID_BG} />
-          <div aria-hidden="true" className="absolute -right-40 top-0 h-[40rem] w-[40rem] rounded-full" style={{ background: "radial-gradient(circle, rgba(197,160,89,0.14), transparent 65%)" }} />
+        <section id="inicio" className="relative isolate overflow-hidden bg-[#070B14] pt-28 sm:pt-36">
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#070B14]">
+            <img src={HERO_IMG} alt="" loading="eager" onError={(e) => { e.currentTarget.style.display = "none"; }} className="h-full w-full scale-105 object-cover opacity-50" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#070B14] via-[#070B14]/80 to-[#070B14]/30" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#070B14]/60 via-transparent to-[#070B14]" />
+            <div className="absolute inset-0" style={GRID_BG} />
+            <div className="absolute -right-40 top-0 h-[40rem] w-[40rem] rounded-full" style={{ background: "radial-gradient(circle, rgba(197,160,89,0.16), transparent 65%)" }} />
+          </div>
           <div className="relative mx-auto grid max-w-7xl gap-14 px-5 pb-20 sm:px-8 sm:pb-28 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <h1 className="font-serif text-5xl leading-[1.05] text-white sm:text-6xl lg:text-7xl">
+              <h1 className="font-serif text-5xl leading-[1.05] tracking-tight text-white md:text-7xl">
                 El mejor litigio es el que nunca llega a ocurrir.
               </h1>
               <p className="mt-8 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
@@ -229,7 +237,7 @@ export function LawFirmPage() {
             </div>
 
             <div className="lg:col-span-5 lg:pl-6">
-              <div className="relative mx-auto max-w-sm rounded-t-[12rem] border border-[#C5A059]/40 px-8 pb-10 pt-24 lg:mt-10">
+              <div className="relative mx-auto max-w-sm rounded-t-[12rem] border border-[#C5A059]/40 bg-[#070B14]/40 px-8 backdrop-blur-md pb-10 pt-24 lg:mt-10">
                 <div className="space-y-7">
                   <div>
                     <p className="font-serif text-5xl text-[#C5A059]">1,236+</p>
@@ -250,6 +258,19 @@ export function LawFirmPage() {
           </div>
         </section>
 
+        {/* Ticker editorial */}
+        <div className="overflow-hidden border-y border-[#C5A059]/30 bg-[#070B14] py-4" aria-label="Datos clave del estudio">
+          <style>{`@keyframes mr-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}.mr-marquee{animation:mr-marquee 32s linear infinite}@media (prefers-reduced-motion:reduce){.mr-marquee{animation:none}}`}</style>
+          <div className="mr-marquee flex w-max items-center gap-10 whitespace-nowrap font-serif text-lg text-slate-300">
+            {[...TICKER, ...TICKER].map((t, i) => (
+              <span key={i} className="flex items-center gap-10">
+                {t}
+                <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-[#C5A059]" />
+              </span>
+            ))}
+          </div>
+        </div>
+
         {/* Bento de áreas */}
         <section id="areas" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
           <div className="grid gap-6 lg:grid-cols-12">
@@ -258,12 +279,14 @@ export function LawFirmPage() {
           </div>
 
           <div className="mt-14 grid gap-4 lg:grid-cols-6">
-            {AREAS.map(({ icon: Icon, title, text, span, big }) => (
-              <article key={title} className={`group relative overflow-hidden rounded-2xl border bg-white p-7 transition duration-500 hover:-translate-y-1 hover:border-[#C5A059] hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.35)] ${big ? "border-[#0F172A] bg-[#0F172A] text-white sm:p-10" : "border-slate-200"} ${span}`} style={{ borderWidth: 1 }}>
+            {AREAS.map(({ icon: Icon, title, text, span, big }, idx) => (
+              <article key={title} className={`group relative overflow-hidden rounded-2xl border p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl ${big ? "border-[#C5A059]/40 bg-[#0B1221] text-white sm:p-10 hover:border-[#C5A059]" : "border-slate-200/80 bg-white text-[#0F172A] hover:border-[#C5A059]"} ${span}`}>
                 <Glow />
+                <span aria-hidden="true" className={`absolute right-5 top-3 select-none font-serif leading-none ${big ? "text-8xl text-[#C5A059]/20" : "text-6xl text-slate-300/60"}`}>{String(idx + 1).padStart(2, "0")}</span>
                 <Icon className={`${big ? "h-10 w-10" : "h-7 w-7"} text-[#C5A059]`} strokeWidth={1.4} />
-                <h3 className={`mt-6 font-serif ${big ? "max-w-md text-3xl sm:text-4xl" : "text-xl text-[#0F172A]"}`}>{title}</h3>
-                <p className={`mt-3 leading-relaxed ${big ? "max-w-md text-slate-300" : "text-slate-600"}`}>{text}</p>
+                <h3 className={`mt-6 max-w-[85%] font-serif ${big ? "text-3xl text-white sm:text-4xl" : "text-xl text-[#0F172A]"}`}>{title}</h3>
+                <div className={`my-4 border-t ${big ? "border-white/15" : "border-slate-200/80"}`} />
+                <p className={`leading-relaxed ${big ? "max-w-md text-slate-200" : "text-slate-600"}`}>{text}</p>
               </article>
             ))}
 
@@ -297,23 +320,25 @@ export function LawFirmPage() {
         {/* Socios */}
         <section id="socios" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
           <h2 className="max-w-2xl font-serif text-4xl leading-tight text-[#0F172A] sm:text-5xl">Respaldo directo de nuestros socios.</h2>
-          <div className="mt-14 grid gap-10 md:grid-cols-2">
-            {SOCIOS.map((s, i) => (
-              <article key={s.name} className={`group ${i === 1 ? "md:mt-16" : ""}`}>
-                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-t-[10rem] rounded-b-xl border border-[#0F172A]/15 bg-gradient-to-b from-[#EDE7D6] to-[#E3DAC2] transition duration-500 group-hover:border-[#C5A059]" role="img" aria-label={`Espacio reservado para la fotografía oficial de ${s.name}`}>
-                  <div className="flex flex-col items-center gap-2 text-[#8A6D2F]/70">
-                    <UserRound className="h-16 w-16" strokeWidth={1} />
-                    <span className="text-xs">Fotografía oficial</span>
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            {SOCIOS.map((s) => (
+              <article key={s.name} className="group grid grid-cols-[auto_1fr_auto] items-stretch overflow-hidden rounded-xl border border-slate-200/80 bg-white transition-all duration-500 hover:-translate-y-1 hover:border-[#C5A059] hover:shadow-2xl">
+                <div className="flex w-20 items-center justify-center bg-[#0B1221] sm:w-28">
+                  <span className="font-serif text-4xl tracking-tight text-[#C5A059] sm:text-5xl">{s.mono}</span>
+                </div>
+                <div className="flex flex-col justify-center p-5 sm:p-7">
+                  <p className="text-sm font-medium text-[#8A6D2F]">{s.role}</p>
+                  <h3 className="mt-1 font-serif text-2xl text-[#0F172A] sm:text-3xl">{s.name}</h3>
+                  <div className="my-3 border-t border-slate-200/80" />
+                  <p className="text-slate-600">{s.spec}</p>
+                  <p className="mt-3 text-xs text-slate-500">{s.cab} &nbsp;|&nbsp; {s.years}</p>
+                </div>
+                <div className="m-4 hidden w-24 items-center justify-center self-center rounded-lg border border-dashed border-[#C5A059]/50 bg-[#FAF9F6] text-[#8A6D2F]/60 sm:flex sm:h-32" role="img" aria-label={`Espacio reservado para el retrato oficial de ${s.name}`}>
+                  <div className="flex flex-col items-center gap-1">
+                    <UserRound className="h-8 w-8" strokeWidth={1.2} />
+                    <span className="text-[10px]">Retrato oficial</span>
                   </div>
                 </div>
-                <div className="mt-6 flex items-end justify-between gap-4 border-b border-[#0F172A]/15 pb-5">
-                  <div>
-                    <h3 className="font-serif text-3xl text-[#0F172A]">{s.name}</h3>
-                    <p className="mt-1 text-sm font-medium text-[#8A6D2F]">{s.role}</p>
-                  </div>
-                  <p className="text-sm text-slate-500">{s.cab}</p>
-                </div>
-                <p className="mt-4 max-w-sm text-slate-600">{s.spec}</p>
               </article>
             ))}
           </div>
@@ -363,7 +388,7 @@ export function LawFirmPage() {
       <footer className="border-t border-white/10 bg-[#080E1A] px-5 py-10 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 text-center text-sm text-slate-400 md:flex-row md:justify-between md:text-left">
           <div className="flex items-center gap-3">
-            <img src="/logo-mr.png" alt="Mendoza & Rioja Abogados" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]/40" />
+            <img src="/logo-mr.png" alt="Mendoza & Rioja Abogados" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]/50" />
             <span className="font-serif text-lg text-white">Mendoza &amp; Rioja Abogados</span>
           </div>
           <p>© {new Date().getFullYear()} Mendoza &amp; Rioja Abogados. San Isidro, Lima, Perú.</p>
