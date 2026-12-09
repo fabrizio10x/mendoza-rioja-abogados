@@ -189,9 +189,7 @@ export function LawFirmPage() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0F172A]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <a href="#inicio" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#C5A059] font-serif text-sm font-bold tracking-wide text-[#C5A059]">
-              M&amp;R
-            </span>
+            <img src="/logo-mr.png" alt="Logo Mendoza & Rioja Abogados" className="h-10 w-10 rounded-full object-cover" />
             <span className="font-serif text-base text-white sm:text-lg">Mendoza &amp; Rioja Abogados</span>
           </a>
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">
@@ -436,10 +434,13 @@ export function LawFirmPage() {
       <footer className="bg-[#0F172A] px-4 py-10 text-center text-sm text-slate-400 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 sm:flex-row sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#C5A059] font-serif text-xs font-bold text-[#C5A059]">M&amp;R</span>
+            <img src="/logo-mr.png" alt="Logo Mendoza & Rioja Abogados" className="h-9 w-9 rounded-full object-cover" />
             <span className="font-serif text-base text-white">Mendoza &amp; Rioja Abogados</span>
           </div>
-          <p>© {new Date().getFullYear()} Mendoza &amp; Rioja Abogados. San Isidro, Lima, Perú.</p>
+            <div className="text-center sm:text-right">
+            <p>© {new Date().getFullYear()} Mendoza &amp; Rioja Abogados. San Isidro, Lima, Perú.</p>
+            <p className="mt-1 text-xs text-slate-500">Propuesta de Diseño Web · Vista Previa</p>
+          </div>
         </div>
       </footer>
 
