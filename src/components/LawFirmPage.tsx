@@ -12,7 +12,6 @@ import {
   MessageCircle,
   Pause,
   Play,
-  Scale,
   ShieldCheck,
   User,
   Users,
@@ -1485,7 +1484,7 @@ export function LawFirmPage() {
               derechos reservados.
             </p>
             <p className="uppercase tracking-[0.2em] text-[#C5A059] font-medium">
-              Propuesta de Diseño Web · Vista Previa
+              Diseñado por CuatroWeb
             </p>
           </div>
         </div>
