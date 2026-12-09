@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ClinicPage } from "@/components/clinic/ClinicPage";
+import { LawFirmPage } from "@/components/LawFirmPage";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Consultorio Dental Molar 360 | Miraflores, Lima" },
-      { name: "description", content: "Odontología integral y estética dental en Miraflores. Agenda tu cita en Consultorio Dental Molar 360." },
-      { property: "og:title", content: "Consultorio Dental Molar 360 | Miraflores, Lima" },
-      { property: "og:description", content: "Odontología integral y estética dental en Miraflores. Agenda tu cita en Consultorio Dental Molar 360." },
+      { title: "Mendoza & Rioja Abogados | Estudio Jurídico en San Isidro" },
+      { name: "description", content: "Asesoría legal corporativa, prevención de contingencias, derecho laboral y saneamiento inmobiliario en San Isidro, Lima." },
+      { property: "og:title", content: "Mendoza & Rioja Abogados | Estudio Jurídico en San Isidro" },
+      { property: "og:description", content: "Asesoría legal corporativa, prevención de contingencias, derecho laboral y saneamiento inmobiliario en San Isidro, Lima." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: ClinicPage,
+  component: LawFirmPage,
 });
