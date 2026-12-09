@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -24,6 +24,8 @@ interface PracticeArea {
   headline: string;
   description: string;
   deliverables: string[];
+  imageUrl: string;
+  imageAlt: string;
 }
 
 interface Partner {
@@ -35,6 +37,14 @@ interface Partner {
   email: string;
 }
 
+interface AnimatedMetricProps {
+  target: number;
+  suffix: string;
+  label: string;
+  duration?: number;
+  className?: string;
+}
+
 const WA = "51935791287";
 
 const ADDRESS =
@@ -43,6 +53,15 @@ const ADDRESS =
 const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   ADDRESS
 )}`;
+
+const TICKER_ITEMS: string[] = [
+  "DERECHO CORPORATIVO",
+  "SANEAMIENTO INMOBILIARIO",
+  "PREVENCIÓN DE CONTINGENCIAS",
+  "SAN ISIDRO",
+  "JUNTAS DE PROPIETARIOS",
+  "LITIGIOS Y ARBITRAJE",
+];
 
 const PRACTICE_AREAS: PracticeArea[] = [
   {
@@ -58,6 +77,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Protocolos preventivos frente a fiscalizaciones (SUNAFIL, INDECOPI, Municipalidades)",
       "Matrices de control y gobierno corporativo para la toma de decisiones",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Dirección ejecutiva y prevención estratégica empresarial",
   },
   {
     id: "societario",
@@ -72,6 +94,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Redacción y formalización de actas de Junta General y Directorio",
       "Estructuración de vehículos de inversión y gobierno familiar",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Sala de directorio corporativo moderno",
   },
   {
     id: "inmobiliario",
@@ -86,6 +111,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Saneamiento de cargas, gravámenes, declaratorias de fábrica e independizaciones",
       "Estructuración de compraventas, arrendamientos comerciales y usufructos",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Arquitectura inmobiliaria moderna y desarrollo urbano",
   },
   {
     id: "laboral",
@@ -100,6 +128,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Asistencia estratégica en inspecciones de SUNAFIL y procesos de desvinculación",
       "Auditoría de planillas, tercerización e intermediación laboral",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Reunión ejecutiva de gestión corporativa y recursos humanos",
   },
   {
     id: "contratos",
@@ -114,6 +145,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Revisión crítica y mitigación de cláusulas abusivas en contratos de terceros",
       "Estructuración de garantías reales, fianzas y penalidades ejecutables",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Firma y revisión técnica de contratos corporativos",
   },
   {
     id: "litigios",
@@ -128,6 +162,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Patrocinio en procesos judiciales civiles, comerciales y constitucionales",
       "Defensa en procedimientos administrativos sancionadores",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Biblioteca jurídica y arquitectura institucional de justicia",
   },
   {
     id: "startups",
@@ -142,6 +179,9 @@ const PRACTICE_AREAS: PracticeArea[] = [
       "Constitución, inscripción registral y reglamentos de Juntas de Propietarios",
       "Regularización de consejos directivos y estatutos de asociaciones sin fines de lucro",
     ],
+    imageUrl:
+      "https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1400&q=80",
+    imageAlt: "Edificio corporativo contemporáneo y gobernanza empresarial",
   },
 ];
 
@@ -171,6 +211,81 @@ const PARTNERS: Partner[] = [
     email: "contacto@mendozariojaabogados.com",
   },
 ];
+
+function AnimatedMetric({
+  target,
+  suffix,
+  label,
+  duration = 1600,
+  className = "",
+}: AnimatedMetricProps) {
+  const [count, setCount] = useState<number>(0);
+  const [hasStarted, setHasStarted] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries: IntersectionObserverEntry[]) => {
+        entries.forEach((entry: IntersectionObserverEntry) => {
+          if (entry.isIntersecting && !hasStarted) {
+            setHasStarted(true);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, [hasStarted]);
+
+  useEffect(() => {
+    if (!hasStarted) return;
+
+    let animationFrameId: number;
+    let startTime: number | null = null;
+
+    const step = (timestamp: number): void => {
+      if (startTime === null) {
+        startTime = timestamp;
+      }
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Desaceleración exponencial suave estilo editorial
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const currentVal = Math.round(eased * target);
+      setCount(currentVal);
+
+      if (progress < 1) {
+        animationFrameId = window.requestAnimationFrame(step);
+      } else {
+        setCount(target);
+      }
+    };
+
+    animationFrameId = window.requestAnimationFrame(step);
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+    };
+  }, [hasStarted, target, duration]);
+
+  return (
+    <div ref={containerRef} className={className}>
+      <p className="font-serif text-4xl sm:text-5xl lg:text-[54px] text-white tracking-tight tabular-nums">
+        {count.toLocaleString("en-US")}
+        <span className="text-[#C5A059]">{suffix}</span>
+      </p>
+      <p className="mt-2.5 uppercase tracking-[0.2em] text-xs font-medium text-slate-400">
+        {label}
+      </p>
+    </div>
+  );
+}
 
 export function LawFirmPage() {
   const [selectedPracticeIndex, setSelectedPracticeIndex] = useState<number>(0);
@@ -223,6 +338,48 @@ export function LawFirmPage() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0A0D14] font-sans antialiased selection:bg-[#C5A059] selection:text-[#0A0D14]">
+      {/* Animaciones CSS puras para marquesina continua y entradas editoriales */}
+      <style>{`
+        @keyframes mr-marquee {
+          0% {
+            transform: translate3d(0%, 0, 0);
+          }
+          100% {
+            transform: translate3d(-50%, 0, 0);
+          }
+        }
+        @keyframes mr-fade-up {
+          0% {
+            opacity: 0;
+            transform: translateY(16px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-mr-marquee {
+          display: flex;
+          width: max-content;
+          animation: mr-marquee 34s linear infinite;
+        }
+        .animate-mr-marquee:hover {
+          animation-play-state: paused;
+        }
+        .animate-mr-fade-1 {
+          animation: mr-fade-up 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .animate-mr-fade-2 {
+          animation: mr-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+        }
+        .animate-mr-fade-3 {
+          animation: mr-fade-up 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+        }
+        .animate-mr-fade-4 {
+          animation: mr-fade-up 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+        }
+      `}</style>
+
       {/* BARRA DE NAVEGACIÓN SUPERIOR */}
       <header className="sticky top-0 z-40 bg-[#0A0D14]/95 backdrop-blur-md border-b border-white/10">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
@@ -237,7 +394,7 @@ export function LawFirmPage() {
             <img
               src="/logo-mr.png"
               alt="Mendoza & Rioja Abogados"
-              className="h-9 w-9 rounded-full object-cover border border-[#C5A059]/50"
+              className="h-9 w-9 rounded-full object-cover border border-[#C5A059]/50 transition-transform duration-300 group-hover:scale-105"
             />
             <div className="flex flex-col">
               <span className="font-serif text-white text-lg tracking-tight leading-none">
@@ -284,10 +441,10 @@ export function LawFirmPage() {
             <button
               type="button"
               onClick={() => scrollToSection("evaluador")}
-              className="hidden sm:inline-flex items-center gap-2 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-4 py-2.5 text-xs uppercase tracking-[0.16em] font-semibold transition-all cursor-pointer"
+              className="group hidden sm:inline-flex items-center gap-2 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-4 py-2.5 text-xs uppercase tracking-[0.16em] font-semibold transition-all cursor-pointer"
             >
               Evaluar caso
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1.5" />
             </button>
           </div>
         </div>
@@ -298,94 +455,130 @@ export function LawFirmPage() {
         id="inicio"
         className="relative bg-[#0A0D14] text-white overflow-hidden border-b border-white/10"
       >
-        {/* Fotografía arquitectónica de San Isidro / Distrito Financiero con degradado editorial */}
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity scale-105"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80')",
-          }}
+        {/* Fotografía arquitectónica real de rascacielos modernos / centro financiero estilo San Isidro */}
+        <img
+          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=85"
+          alt="Arquitectura corporativa moderna del distrito financiero de San Isidro"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-30 mix-blend-luminosity scale-105 transition-transform duration-1000"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0D14] via-[#0A0D14]/92 to-[#0A0D14]/75" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-transparent to-[#0A0D14]/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0D14] via-[#0A0D14]/92 to-[#0A0D14]/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-transparent to-[#0A0D14]/65" />
 
         <div className="relative max-w-7xl mx-auto px-6 lg:px-10 pt-20 pb-20 lg:pt-28 lg:pb-24">
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-3 border border-white/15 bg-white/[0.03] px-4 py-1.5 mb-8">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C5A059]" />
-              <span className="uppercase tracking-[0.2em] text-xs font-medium text-slate-300">
-                Firma Jurídica · Centro Financiero de San Isidro, Lima
-              </span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+            <div className="lg:col-span-8">
+              <div className="animate-mr-fade-1 inline-flex items-center gap-3 border border-[#C5A059]/35 bg-white/[0.03] px-4 py-1.5 mb-8">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C5A059]" />
+                <span className="uppercase tracking-[0.2em] text-xs font-medium text-slate-300">
+                  Firma Jurídica · Centro Financiero de San Isidro, Lima
+                </span>
+              </div>
+
+              <h1 className="animate-mr-fade-2 font-serif text-4xl sm:text-6xl lg:text-[68px] tracking-tight leading-[1.05] text-white font-normal">
+                El mejor litigio es el que{" "}
+                <span className="italic text-[#C5A059]">
+                  nunca llega a ocurrir.
+                </span>
+              </h1>
+
+              <p className="animate-mr-fade-3 mt-8 text-lg sm:text-xl text-slate-300 max-w-2xl leading-relaxed font-light">
+                Arquitectura legal preventiva, asesoría societaria de alta
+                dirección y saneamiento patrimonial inmobiliario. Protegemos
+                empresas, directorios y patrimonios privados con rigor técnico
+                antes de que surja el conflicto.
+              </p>
+
+              <div className="animate-mr-fade-4 mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("evaluador")}
+                  className="group inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d3af68] text-[#0A0D14] px-8 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer shadow-lg shadow-[#C5A059]/10"
+                >
+                  Evaluar mi caso
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                </button>
+
+                <a
+                  href={waLink(
+                    "Estimados Dres. Mendoza & Rioja Abogados, deseo realizar una consulta legal."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center justify-center gap-3 border border-white/20 hover:border-[#C5A059] bg-white/[0.02] hover:bg-white/[0.06] text-white px-8 py-4 text-xs uppercase tracking-[0.2em] font-medium transition-all"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#C5A059] transition-transform duration-300 group-hover:scale-110" />
+                  WhatsApp Directo
+                </a>
+              </div>
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-6xl lg:text-[68px] tracking-tight leading-[1.05] text-white font-normal">
-              El mejor litigio es el que{" "}
-              <span className="italic text-[#C5A059]">nunca llega a ocurrir.</span>
-            </h1>
-
-            <p className="mt-8 text-lg sm:text-xl text-slate-300 max-w-2xl leading-relaxed font-light">
-              Arquitectura legal preventiva, asesoría societaria de alta dirección y
-              saneamiento patrimonial inmobiliario. Protegemos empresas, directorios y
-              patrimonios privados con rigor técnico antes de que surja el conflicto.
-            </p>
-
-            <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <button
-                type="button"
-                onClick={() => scrollToSection("evaluador")}
-                className="inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d3af68] text-[#0A0D14] px-8 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
-              >
-                Evaluar mi caso
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <a
-                href={waLink(
-                  "Estimados Dres. Mendoza & Rioja Abogados, deseo realizar una consulta legal."
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-3 border border-white/20 hover:border-[#C5A059] bg-white/[0.02] hover:bg-white/[0.05] text-white px-8 py-4 text-xs uppercase tracking-[0.2em] font-medium transition-all"
-              >
-                <MessageCircle className="w-4 h-4 text-[#C5A059]" />
-                WhatsApp Directo
-              </a>
+            {/* Detalle arquitectónico enmarcado en oro fino (Desktop) */}
+            <div className="hidden lg:block lg:col-span-4 animate-mr-fade-4">
+              <div className="border border-[#C5A059]/40 bg-[#0A0D14]/80 p-3 backdrop-blur-sm group">
+                <div className="relative h-64 overflow-hidden border border-white/10">
+                  <img
+                    src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80"
+                    alt="Sala de directorio ejecutivo en San Isidro"
+                    className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-[#0A0D14]/25 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-slate-200">
+                    <span>Av. Salaverry 2409</span>
+                    <span className="text-[#C5A059]">Of. 301 · Torre A</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* BARRA INFERIOR DE MÉTRICAS MONUMENTALES (ESTILO SPELLBOOK) */}
-        <div className="relative border-t border-white/10 bg-[#0A0D14]/85 backdrop-blur-sm">
+        {/* BARRA INFERIOR DE MÉTRICAS MONUMENTALES ANIMADAS AL SCROLL */}
+        <div className="relative border-t border-white/10 bg-[#0A0D14]/90 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-6 lg:px-10 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
-            <div className="py-8 md:pr-10">
-              <p className="font-serif text-4xl sm:text-5xl text-white tracking-tight">
-                1,236<span className="text-[#C5A059]">+</span>
-              </p>
-              <p className="mt-2 uppercase tracking-[0.2em] text-xs font-medium text-slate-400">
-                Proyectos y casos gestionados
-              </p>
-            </div>
+            <AnimatedMetric
+              target={1236}
+              suffix="+"
+              label="Proyectos y casos gestionados"
+              duration={1700}
+              className="py-8 md:pr-10"
+            />
 
-            <div className="py-8 md:px-10">
-              <p className="font-serif text-4xl sm:text-5xl text-white tracking-tight">
-                196<span className="text-[#C5A059]">+</span>
-              </p>
-              <p className="mt-2 uppercase tracking-[0.2em] text-xs font-medium text-slate-400">
-                Clientes corporativos y particulares satisfechos
-              </p>
-            </div>
+            <AnimatedMetric
+              target={196}
+              suffix="+"
+              label="Clientes corporativos y particulares satisfechos"
+              duration={1500}
+              className="py-8 md:px-10"
+            />
 
-            <div className="py-8 md:pl-10">
-              <p className="font-serif text-4xl sm:text-5xl text-white tracking-tight">
-                100<span className="text-[#C5A059]">%</span>
-              </p>
-              <p className="mt-2 uppercase tracking-[0.2em] text-xs font-medium text-slate-400">
-                Enfoque Preventivo · San Isidro
-              </p>
-            </div>
+            <AnimatedMetric
+              target={100}
+              suffix="%"
+              label="Enfoque Preventivo · San Isidro"
+              duration={1300}
+              className="py-8 md:pl-10"
+            />
           </div>
         </div>
       </section>
+
+      {/* MARQUESINA EDITORIAL INFINITA (TICKER ANIMADO EN CSS PURO) */}
+      <div className="bg-[#0F172A] border-b border-[#C5A059]/30 py-3.5 overflow-hidden select-none">
+        <div className="animate-mr-marquee flex items-center">
+          {[0, 1].map((loopIndex: number) => (
+            <div key={loopIndex} className="flex items-center shrink-0">
+              {TICKER_ITEMS.map((item: string) => (
+                <div key={`${loopIndex}-${item}`} className="flex items-center">
+                  <span className="uppercase tracking-[0.24em] text-[11px] font-medium text-slate-200 px-6">
+                    {item}
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#C5A059]" />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* 2. EXPLORADOR INTERACTIVO DE ÁREAS DE PRÁCTICA (ESTILO LEGORA) */}
       <section
@@ -418,15 +611,15 @@ export function LawFirmPage() {
                     key={area.id}
                     type="button"
                     onClick={() => setSelectedPracticeIndex(index)}
-                    className={`w-full text-left py-5 px-4 flex items-center justify-between gap-4 transition-all cursor-pointer group ${
+                    className={`w-full text-left py-5 px-4 flex items-center justify-between gap-4 transition-all duration-300 cursor-pointer group ${
                       isSelected
-                        ? "bg-[#0A0D14] text-white"
-                        : "bg-transparent hover:bg-slate-200/50 text-[#0A0D14]"
+                        ? "bg-[#0A0D14] text-white shadow-md"
+                        : "bg-transparent hover:bg-slate-200/60 text-[#0A0D14]"
                     }`}
                   >
                     <div className="flex items-baseline gap-4">
                       <span
-                        className={`font-mono text-xs tracking-widest ${
+                        className={`font-mono text-xs tracking-widest transition-colors ${
                           isSelected ? "text-[#C5A059]" : "text-slate-400"
                         }`}
                       >
@@ -440,8 +633,8 @@ export function LawFirmPage() {
                     <ArrowRight
                       className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
                         isSelected
-                          ? "text-[#C5A059] translate-x-1"
-                          : "text-slate-400 group-hover:translate-x-1 group-hover:text-[#0A0D14]"
+                          ? "text-[#C5A059] translate-x-1.5"
+                          : "text-slate-400 group-hover:translate-x-1.5 group-hover:text-[#0A0D14]"
                       }`}
                     />
                   </button>
@@ -449,74 +642,124 @@ export function LawFirmPage() {
               })}
             </div>
 
-            {/* Panel Editorial Dinámico Oscuro */}
-            <div className="lg:col-span-7 bg-[#0A0D14] text-white border border-white/10 p-8 sm:p-12 lg:p-14 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-white/10 pb-6">
-                <span className="font-serif text-5xl sm:text-6xl text-[#C5A059] leading-none">
-                  {currentPractice.number}
-                </span>
-                <span className="uppercase tracking-[0.2em] text-xs font-medium text-slate-400 border border-white/10 px-3 py-1.5">
-                  {currentPractice.intakeCategory}
-                </span>
+            {/* Panel Editorial Dinámico Oscuro con Fotografía Editorial Real */}
+            <div className="lg:col-span-7 bg-[#0A0D14] text-white border border-[#C5A059]/30 shadow-2xl overflow-hidden transition-all duration-500">
+              {/* Fotografía Editorial Dinámica */}
+              <div className="relative h-56 sm:h-64 w-full overflow-hidden border-b border-[#C5A059]/25 bg-[#0F172A]">
+                <img
+                  key={currentPractice.id}
+                  src={currentPractice.imageUrl}
+                  alt={currentPractice.imageAlt}
+                  className="w-full h-full object-cover object-center opacity-60 transition-all duration-500 scale-100 hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-[#0A0D14]/45 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0A0D14]/70 via-transparent to-[#0A0D14]/40" />
+
+                <div className="absolute top-6 left-8 right-8 flex items-center justify-between">
+                  <span className="uppercase tracking-[0.2em] text-[11px] font-medium text-white/90 bg-[#0A0D14]/85 backdrop-blur-sm border border-[#C5A059]/40 px-3.5 py-1.5">
+                    {currentPractice.intakeCategory}
+                  </span>
+                  <span className="font-serif text-4xl sm:text-5xl text-[#C5A059] leading-none drop-shadow">
+                    {currentPractice.number}
+                  </span>
+                </div>
               </div>
 
-              <h3 className="mt-8 font-serif text-3xl sm:text-4xl tracking-tight leading-tight text-white">
-                {currentPractice.title}
-              </h3>
+              <div className="p-8 sm:p-12">
+                <h3 className="font-serif text-3xl sm:text-4xl tracking-tight leading-tight text-white">
+                  {currentPractice.title}
+                </h3>
 
-              <p className="mt-3 text-[#C5A059] font-serif italic text-lg">
-                {currentPractice.headline}
-              </p>
-
-              <p className="mt-6 text-slate-300 leading-relaxed text-base">
-                {currentPractice.description}
-              </p>
-
-              <div className="mt-8 pt-8 border-t border-white/10">
-                <p className="uppercase tracking-[0.2em] text-xs font-medium text-slate-400 mb-5">
-                  Entregables y Soluciones Concretas
+                <p className="mt-3 text-[#C5A059] font-serif italic text-lg">
+                  {currentPractice.headline}
                 </p>
-                <ul className="space-y-3.5">
-                  {currentPractice.deliverables.map((item: string) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-3.5 text-sm sm:text-base text-slate-200"
-                    >
-                      <span className="mt-1 h-5 w-5 rounded-full border border-[#C5A059]/60 flex items-center justify-center shrink-0">
-                        <Check className="w-3 h-3 text-[#C5A059]" />
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
 
-              <div className="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSelectPracticeForIntake(currentPractice.intakeCategory)
-                  }
-                  className="inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
-                >
-                  Consultar sobre esta área
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                <p className="mt-5 text-slate-300 leading-relaxed text-base">
+                  {currentPractice.description}
+                </p>
 
-                <a
-                  href={waLink(
-                    `Estimados Dres. Mendoza & Rioja Abogados, requiero asesoría en el área de: ${currentPractice.title}.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-300 hover:text-[#C5A059] py-2 transition-colors"
-                >
-                  Consulta rápida vía WhatsApp
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
+                <div className="mt-8 pt-7 border-t border-white/10">
+                  <p className="uppercase tracking-[0.2em] text-xs font-medium text-slate-400 mb-5">
+                    Entregables y Soluciones Concretas
+                  </p>
+                  <ul className="space-y-3.5">
+                    {currentPractice.deliverables.map((item: string) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-3.5 text-sm sm:text-base text-slate-200"
+                      >
+                        <span className="mt-1 h-5 w-5 rounded-full border border-[#C5A059]/60 flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3 text-[#C5A059]" />
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-10 pt-7 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelectPracticeForIntake(
+                        currentPractice.intakeCategory
+                      )
+                    }
+                    className="group inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
+                  >
+                    Consultar sobre esta área
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
+                  </button>
+
+                  <a
+                    href={waLink(
+                      `Estimados Dres. Mendoza & Rioja Abogados, requiero asesoría en el área de: ${currentPractice.title}.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center justify-center gap-2 text-xs uppercase tracking-[0.18em] text-slate-300 hover:text-[#C5A059] py-2 transition-colors"
+                  >
+                    Consulta rápida vía WhatsApp
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* BANNER VISUAL INTERMEDIO PANORÁMICO (RESPALDO PREVENTIVO) */}
+      <section className="relative bg-[#0A0D14] text-white border-b border-[#C5A059]/30 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-fixed opacity-30 mix-blend-luminosity"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=2200&q=85')",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0A0D14]/95 via-[#0A0D14]/82 to-[#0A0D14]/95" />
+
+        <div className="relative max-w-5xl mx-auto px-6 lg:px-10 py-20 lg:py-24 text-center">
+          <div className="inline-flex items-center gap-2.5 border border-[#C5A059]/40 bg-[#0A0D14]/70 px-4 py-1.5 mb-6">
+            <Scale className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span className="uppercase tracking-[0.22em] text-[11px] font-medium text-[#C5A059]">
+              Filosofía de Respaldo Preventivo
+            </span>
+          </div>
+
+          <blockquote className="font-serif text-2xl sm:text-4xl lg:text-[42px] text-white tracking-tight leading-[1.2] max-w-4xl mx-auto">
+            “La verdadera seguridad jurídica no reside en ganar un juicio
+            prolongado, sino en diseñar contratos y estructuras que{" "}
+            <span className="italic text-[#C5A059]">
+              hagan innecesario litigar.
+            </span>
+            ”
+          </blockquote>
+
+          <p className="mt-6 uppercase tracking-[0.22em] text-xs text-slate-400 font-medium">
+            Mendoza & Rioja Abogados · San Isidro, Lima
+          </p>
         </div>
       </section>
 
@@ -540,7 +783,7 @@ export function LawFirmPage() {
           </div>
 
           {/* Tarjeta del Evaluador */}
-          <div className="mt-12 bg-[#0A0D14] border border-white/15 p-6 sm:p-10 lg:p-12 shadow-2xl">
+          <div className="mt-12 bg-[#0A0D14] border border-white/15 hover:border-[#C5A059]/40 transition-colors duration-500 p-6 sm:p-10 lg:p-12 shadow-2xl">
             {/* Indicador de pasos y barra de progreso dorada */}
             <div className="mb-10">
               <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] font-medium mb-3">
@@ -577,20 +820,20 @@ export function LawFirmPage() {
                         key={area}
                         type="button"
                         onClick={() => setSelectedArea(area)}
-                        className={`p-5 border text-left flex items-center justify-between transition-all cursor-pointer ${
+                        className={`group p-5 border text-left flex items-center justify-between transition-all duration-300 cursor-pointer ${
                           active
-                            ? "border-[#C5A059] bg-[#C5A059]/10 text-white"
-                            : "border-white/10 bg-white/[0.02] hover:border-white/30 text-slate-300"
+                            ? "border-[#C5A059] bg-[#C5A059]/10 text-white shadow-lg shadow-[#C5A059]/5"
+                            : "border-white/10 bg-white/[0.02] hover:border-[#C5A059]/50 hover:bg-white/[0.04] text-slate-300"
                         }`}
                       >
                         <span className="font-medium text-sm sm:text-base">
                           {area}
                         </span>
                         <span
-                          className={`h-5 w-5 rounded-full border flex items-center justify-center ${
+                          className={`h-5 w-5 rounded-full border flex items-center justify-center transition-colors ${
                             active
                               ? "border-[#C5A059] bg-[#C5A059] text-[#0A0D14]"
-                              : "border-white/25"
+                              : "border-white/25 group-hover:border-[#C5A059]/60"
                           }`}
                         >
                           {active && <Check className="w-3 h-3 stroke-[3]" />}
@@ -604,10 +847,10 @@ export function LawFirmPage() {
                   <button
                     type="button"
                     onClick={() => setIntakeStep(2)}
-                    className="inline-flex items-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-3.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
+                    className="group inline-flex items-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-3.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
                   >
                     Continuar al Paso 2
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                   </button>
                 </div>
               </div>
@@ -650,16 +893,18 @@ export function LawFirmPage() {
                           key={profile.label}
                           type="button"
                           onClick={() => setClientProfile(profile.label)}
-                          className={`p-5 border text-left transition-all cursor-pointer ${
+                          className={`group p-5 border text-left transition-all duration-300 cursor-pointer ${
                             active
-                              ? "border-[#C5A059] bg-[#C5A059]/10 text-white"
-                              : "border-white/10 bg-white/[0.02] hover:border-white/30 text-slate-300"
+                              ? "border-[#C5A059] bg-[#C5A059]/10 text-white shadow-lg shadow-[#C5A059]/5"
+                              : "border-white/10 bg-white/[0.02] hover:border-[#C5A059]/50 hover:bg-white/[0.04] text-slate-300"
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <IconComponent
-                              className={`w-5 h-5 ${
-                                active ? "text-[#C5A059]" : "text-slate-400"
+                              className={`w-5 h-5 transition-colors ${
+                                active
+                                  ? "text-[#C5A059]"
+                                  : "text-slate-400 group-hover:text-[#C5A059]"
                               }`}
                             />
                             {active && (
@@ -702,16 +947,18 @@ export function LawFirmPage() {
                           key={priority.label}
                           type="button"
                           onClick={() => setUrgencyLevel(priority.label)}
-                          className={`p-5 border text-left transition-all cursor-pointer ${
+                          className={`group p-5 border text-left transition-all duration-300 cursor-pointer ${
                             active
-                              ? "border-[#C5A059] bg-[#C5A059]/10 text-white"
-                              : "border-white/10 bg-white/[0.02] hover:border-white/30 text-slate-300"
+                              ? "border-[#C5A059] bg-[#C5A059]/10 text-white shadow-lg shadow-[#C5A059]/5"
+                              : "border-white/10 bg-white/[0.02] hover:border-[#C5A059]/50 hover:bg-white/[0.04] text-slate-300"
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <IconComponent
-                              className={`w-5 h-5 ${
-                                active ? "text-[#C5A059]" : "text-slate-400"
+                              className={`w-5 h-5 transition-colors ${
+                                active
+                                  ? "text-[#C5A059]"
+                                  : "text-slate-400 group-hover:text-[#C5A059]"
                               }`}
                             />
                             {active && (
@@ -734,17 +981,17 @@ export function LawFirmPage() {
                   <button
                     type="button"
                     onClick={() => setIntakeStep(1)}
-                    className="text-xs uppercase tracking-[0.2em] text-slate-400 hover:text-white py-3 cursor-pointer"
+                    className="text-xs uppercase tracking-[0.2em] text-slate-400 hover:text-white py-3 cursor-pointer transition-colors"
                   >
                     ← Anterior
                   </button>
                   <button
                     type="button"
                     onClick={() => setIntakeStep(3)}
-                    className="inline-flex items-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-3.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
+                    className="group inline-flex items-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-3.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all cursor-pointer"
                   >
                     Continuar al Paso 3
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5" />
                   </button>
                 </div>
               </div>
@@ -776,7 +1023,7 @@ export function LawFirmPage() {
                       setClientName(e.target.value)
                     }
                     placeholder="Ej. Carlos Paredes / Inversiones del Pacífico S.A.C."
-                    className="w-full bg-white/[0.04] border border-white/20 focus:border-[#C5A059] focus:outline-none px-4 py-3.5 text-white placeholder:text-slate-500 text-base"
+                    className="w-full bg-white/[0.04] border border-white/20 focus:border-[#C5A059] focus:outline-none px-4 py-3.5 text-white placeholder:text-slate-500 text-base transition-colors"
                   />
                 </div>
 
@@ -812,7 +1059,7 @@ export function LawFirmPage() {
                   <button
                     type="button"
                     onClick={() => setIntakeStep(2)}
-                    className="text-xs uppercase tracking-[0.2em] text-slate-400 hover:text-white py-3 text-left cursor-pointer"
+                    className="text-xs uppercase tracking-[0.2em] text-slate-400 hover:text-white py-3 text-left cursor-pointer transition-colors"
                   >
                     ← Modificar datos
                   </button>
@@ -821,9 +1068,9 @@ export function LawFirmPage() {
                     href={waLink(buildIntakeWhatsAppMessage())}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-8 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all shadow-lg"
+                    className="group inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-8 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all shadow-lg"
                   >
-                    <MessageCircle className="w-4 h-4" />
+                    <MessageCircle className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
                     Enviar evaluación por WhatsApp
                   </a>
                 </div>
@@ -857,7 +1104,7 @@ export function LawFirmPage() {
             {PARTNERS.map((partner: Partner) => (
               <article
                 key={partner.name}
-                className="bg-white border border-slate-200 grid grid-cols-1 lg:grid-cols-12 overflow-hidden transition-all hover:border-[#C5A059]"
+                className="group bg-white border border-slate-200 grid grid-cols-1 lg:grid-cols-12 overflow-hidden transition-all duration-500 hover:border-[#C5A059] hover:shadow-xl hover:shadow-slate-900/5"
               >
                 {/* Marco reservado para fotografía corporativa oficial */}
                 <div className="lg:col-span-4 bg-[#0A0D14] text-white p-8 sm:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200 relative min-h-[290px]">
@@ -869,8 +1116,8 @@ export function LawFirmPage() {
                   </div>
 
                   {/* Monograma editorial y marco limpio para retrato */}
-                  <div className="my-6 flex flex-col items-center justify-center text-center border border-dashed border-white/20 py-10 px-6 bg-white/[0.02]">
-                    <div className="h-20 w-20 rounded-full border border-[#C5A059]/60 flex items-center justify-center font-serif text-3xl text-[#C5A059] tracking-wider">
+                  <div className="my-6 flex flex-col items-center justify-center text-center border border-dashed border-white/20 group-hover:border-[#C5A059]/50 transition-colors duration-500 py-10 px-6 bg-white/[0.02]">
+                    <div className="h-20 w-20 rounded-full border border-[#C5A059]/60 flex items-center justify-center font-serif text-3xl text-[#C5A059] tracking-wider transition-transform duration-500 group-hover:scale-105">
                       {partner.initials}
                     </div>
                     <span className="mt-4 uppercase tracking-[0.2em] text-[10px] text-slate-400">
@@ -924,10 +1171,10 @@ export function LawFirmPage() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-[#0A0D14] hover:text-[#9A7836] transition-colors"
+                      className="group/link inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-[#0A0D14] hover:text-[#9A7836] transition-colors"
                     >
                       Agendar con el socio
-                      <ArrowUpRight className="w-4 h-4 text-[#C5A059]" />
+                      <ArrowUpRight className="w-4 h-4 text-[#C5A059] transition-transform duration-300 group-hover/link:translate-x-1 group-hover/link:-translate-y-1" />
                     </a>
                   </div>
                 </div>
@@ -1014,7 +1261,7 @@ export function LawFirmPage() {
 
             {/* Tarjeta Ejecutiva de Ubicación y Google Maps */}
             <div className="lg:col-span-6">
-              <div className="bg-[#0F172A] border border-white/15 p-8 sm:p-12">
+              <div className="bg-[#0F172A] border border-white/15 hover:border-[#C5A059]/50 transition-colors duration-500 p-8 sm:p-12">
                 <div className="flex items-center justify-between border-b border-white/10 pb-6">
                   <div className="flex items-center gap-3">
                     <FileCheck2 className="w-5 h-5 text-[#C5A059]" />
@@ -1047,11 +1294,11 @@ export function LawFirmPage() {
                     href={GOOGLE_MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all"
+                    className="group inline-flex items-center justify-center gap-3 bg-[#C5A059] hover:bg-[#d4b06a] text-[#0A0D14] px-7 py-4 text-xs uppercase tracking-[0.2em] font-semibold transition-all"
                   >
                     <MapPin className="w-4 h-4" />
                     Abrir en Google Maps
-                    <ArrowUpRight className="w-4 h-4" />
+                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1" />
                   </a>
 
                   <button
@@ -1082,9 +1329,7 @@ export function LawFirmPage() {
                 <p className="font-serif text-white text-lg leading-none">
                   Mendoza & Rioja Abogados
                 </p>
-                <p className="mt-1.5 text-xs text-slate-400">
-                  {ADDRESS}
-                </p>
+                <p className="mt-1.5 text-xs text-slate-400">{ADDRESS}</p>
               </div>
             </div>
 
@@ -1125,10 +1370,10 @@ export function LawFirmPage() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contactar por WhatsApp a Mendoza & Rioja Abogados"
-        className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2.5 bg-[#0A0D14] hover:bg-[#141a26] text-white border border-[#C5A059]/60 px-4 py-3 shadow-2xl transition-all group"
+        className="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2.5 bg-[#0A0D14] hover:bg-[#141a26] text-white border border-[#C5A059]/60 px-4 py-3 shadow-2xl transition-all duration-300 hover:-translate-y-0.5 group"
       >
         <span className="h-2 w-2 rounded-full bg-[#C5A059] animate-pulse" />
-        <MessageCircle className="w-4 h-4 text-[#C5A059]" />
+        <MessageCircle className="w-4 h-4 text-[#C5A059] transition-transform duration-300 group-hover:scale-110" />
         <span className="text-xs uppercase tracking-[0.18em] font-medium hidden sm:inline">
           WhatsApp Directo
         </span>
