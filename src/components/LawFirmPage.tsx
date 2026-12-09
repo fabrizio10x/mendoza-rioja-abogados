@@ -1483,9 +1483,15 @@ export function LawFirmPage() {
               © {new Date().getFullYear()} Mendoza & Rioja Abogados. Todos los
               derechos reservados.
             </p>
-            <p className="uppercase tracking-[0.2em] text-[#C5A059] font-medium">
+            <a
+              href="https://cuatroweb.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 uppercase tracking-[0.2em] text-[#C5A059] hover:text-[#E5C785] font-medium transition-colors"
+            >
               Diseñado por CuatroWeb
-            </p>
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
           </div>
         </div>
       </footer>
